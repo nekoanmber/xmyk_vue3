@@ -94,39 +94,25 @@
 
     <!-- 添加或修改服务项目对话框 -->
     <el-dialog :title="title" v-model="open" width="500px" append-to-body>
-      <el-form ref="projectRef" :model="form" :rules="rules" label-width="100px">
-        <el-row>
-          <el-col :span="24">
-            <el-form-item label="名称" prop="name">
-              <el-input v-model="form.name" placeholder="请输入名称" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="排序号" prop="orderNo">
-              <el-input v-model="form.orderNo" placeholder="请输入排序号" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="单位" prop="unit">
-              <el-input v-model="form.unit" placeholder="请输入单位" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="价格" prop="price">
-              <el-input v-model="form.price" placeholder="请输入价格" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="图片" prop="image">
-              <image-upload v-model="form.image"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="服务要求" prop="nursingRequirement">
-              <el-input v-model="form.nursingRequirement" placeholder="请输入服务要求" />
-            </el-form-item>
-          </el-col>
-        </el-row>
+      <el-form ref="projectRef" :model="form" :rules="rules" label-width="80px">
+        <el-form-item label="名称" prop="name">
+          <el-input v-model="form.name" placeholder="请输入名称" />
+        </el-form-item>
+        <el-form-item label="排序号" prop="orderNo">
+          <el-input v-model="form.orderNo" placeholder="请输入排序号" />
+        </el-form-item>
+        <el-form-item label="单位" prop="unit">
+          <el-input v-model="form.unit" placeholder="请输入单位" />
+        </el-form-item>
+        <el-form-item label="价格" prop="price">
+          <el-input v-model="form.price" placeholder="请输入价格" />
+        </el-form-item>
+        <el-form-item label="图片" prop="image">
+          <image-upload v-model="form.image"/>
+        </el-form-item>
+        <el-form-item label="服务要求" prop="nursingRequirement">
+          <el-input v-model="form.nursingRequirement" placeholder="请输入服务要求" />
+        </el-form-item>
       </el-form>
       <template #footer>
         <div class="dialog-footer">
@@ -158,8 +144,8 @@ const data = reactive({
   queryParams: {
     pageNum: 1,
     pageSize: 10,
-    name: undefined,
-    status: undefined,
+    name: null,
+    status: null,
   },
   rules: {
     name: [
@@ -189,13 +175,13 @@ function getList() {
   })
 }
 
-/** 取消按钮 */
+// 取消按钮
 function cancel() {
   open.value = false
   reset()
 }
 
-/** 表单重置 */
+// 表单重置
 function reset() {
   form.value = {
     id: null,
@@ -227,7 +213,7 @@ function resetQuery() {
   handleQuery()
 }
 
-/** 多选框选中数据 */
+// 多选框选中数据
 function handleSelectionChange(selection) {
   ids.value = selection.map(item => item.id)
   single.value = selection.length != 1
@@ -257,13 +243,13 @@ function submitForm() {
   proxy.$refs["projectRef"].validate(valid => {
     if (valid) {
       if (form.value.id != null) {
-        updateProject(form.value).then(() => {
+        updateProject(form.value).then(response => {
           proxy.$modal.msgSuccess("修改成功")
           open.value = false
           getList()
         })
       } else {
-        addProject(form.value).then(() => {
+        addProject(form.value).then(response => {
           proxy.$modal.msgSuccess("新增成功")
           open.value = false
           getList()

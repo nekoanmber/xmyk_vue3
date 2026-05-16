@@ -85,19 +85,13 @@
 
     <!-- 添加或修改牙科计划对话框 -->
     <el-dialog :title="title" v-model="open" width="500px" append-to-body>
-      <el-form ref="planRef" :model="form" :rules="rules" label-width="100px">
-        <el-row>
-          <el-col :span="24">
-            <el-form-item label="排序号" prop="sortNo">
-              <el-input v-model="form.sortNo" placeholder="请输入排序号" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="名称" prop="planName">
-              <el-input v-model="form.planName" placeholder="请输入名称" />
-            </el-form-item>
-          </el-col>
-        </el-row>
+      <el-form ref="planRef" :model="form" :rules="rules" label-width="80px">
+        <el-form-item label="排序号" prop="sortNo">
+          <el-input v-model="form.sortNo" placeholder="请输入排序号" />
+        </el-form-item>
+        <el-form-item label="名称" prop="planName">
+          <el-input v-model="form.planName" placeholder="请输入名称" />
+        </el-form-item>
       </el-form>
       <template #footer>
         <div class="dialog-footer">
@@ -129,8 +123,8 @@ const data = reactive({
   queryParams: {
     pageNum: 1,
     pageSize: 10,
-    planName: undefined,
-    status: undefined,
+    planName: null,
+    status: null,
   },
   rules: {
     sortNo: [
@@ -157,13 +151,13 @@ function getList() {
   })
 }
 
-/** 取消按钮 */
+// 取消按钮
 function cancel() {
   open.value = false
   reset()
 }
 
-/** 表单重置 */
+// 表单重置
 function reset() {
   form.value = {
     id: null,
@@ -191,7 +185,7 @@ function resetQuery() {
   handleQuery()
 }
 
-/** 多选框选中数据 */
+// 多选框选中数据
 function handleSelectionChange(selection) {
   ids.value = selection.map(item => item.id)
   single.value = selection.length != 1
@@ -221,13 +215,13 @@ function submitForm() {
   proxy.$refs["planRef"].validate(valid => {
     if (valid) {
       if (form.value.id != null) {
-        updatePlan(form.value).then(() => {
+        updatePlan(form.value).then(response => {
           proxy.$modal.msgSuccess("修改成功")
           open.value = false
           getList()
         })
       } else {
-        addPlan(form.value).then(() => {
+        addPlan(form.value).then(response => {
           proxy.$modal.msgSuccess("新增成功")
           open.value = false
           getList()

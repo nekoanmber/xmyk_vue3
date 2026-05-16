@@ -9,6 +9,14 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="牙科计划ID" prop="planId">
+        <el-input
+          v-model="queryParams.planId"
+          placeholder="请输入牙科计划ID"
+          clearable
+          @keyup.enter="handleQuery"
+        />
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
         <el-button icon="Refresh" @click="resetQuery">重置</el-button>
@@ -88,29 +96,19 @@
 
     <!-- 添加或修改牙科等级对话框 -->
     <el-dialog :title="title" v-model="open" width="500px" append-to-body>
-      <el-form ref="levelRef" :model="form" :rules="rules" label-width="100px">
-        <el-row>
-          <el-col :span="24">
-            <el-form-item label="等级名称" prop="name">
-              <el-input v-model="form.name" placeholder="请输入等级名称" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="牙科计划ID" prop="planId">
-              <el-input v-model="form.planId" placeholder="请输入牙科计划ID" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="牙科费用" prop="fee">
-              <el-input v-model="form.fee" placeholder="请输入牙科费用" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="等级说明" prop="description">
-              <el-input v-model="form.description" placeholder="请输入等级说明" />
-            </el-form-item>
-          </el-col>
-        </el-row>
+      <el-form ref="levelRef" :model="form" :rules="rules" label-width="80px">
+        <el-form-item label="等级名称" prop="name">
+          <el-input v-model="form.name" placeholder="请输入等级名称" />
+        </el-form-item>
+        <el-form-item label="牙科计划ID" prop="planId">
+          <el-input v-model="form.planId" placeholder="请输入牙科计划ID" />
+        </el-form-item>
+        <el-form-item label="牙科费用" prop="fee">
+          <el-input v-model="form.fee" placeholder="请输入牙科费用" />
+        </el-form-item>
+        <el-form-item label="等级说明" prop="description">
+          <el-input v-model="form.description" placeholder="请输入等级说明" />
+        </el-form-item>
       </el-form>
       <template #footer>
         <div class="dialog-footer">
@@ -142,15 +140,24 @@ const data = reactive({
   queryParams: {
     pageNum: 1,
     pageSize: 10,
-    name: undefined,
-    status: undefined,
+    name: null,
+    planId: null,
   },
   rules: {
     name: [
       { required: true, message: "等级名称不能为空", trigger: "blur" }
     ],
+    planId: [
+      { required: true, message: "牙科计划ID不能为空", trigger: "blur" }
+    ],
+    fee: [
+      { required: true, message: "牙科费用不能为空", trigger: "blur" }
+    ],
     status: [
       { required: true, message: "状态不能为空", trigger: "change" }
+    ],
+    description: [
+      { required: true, message: "等级说明不能为空", trigger: "blur" }
     ],
   }
 })
@@ -167,13 +174,13 @@ function getList() {
   })
 }
 
-/** 取消按钮 */
+// 取消按钮
 function cancel() {
   open.value = false
   reset()
 }
 
-/** 表单重置 */
+// 表单重置
 function reset() {
   form.value = {
     id: null,
@@ -203,7 +210,7 @@ function resetQuery() {
   handleQuery()
 }
 
-/** 多选框选中数据 */
+// 多选框选中数据
 function handleSelectionChange(selection) {
   ids.value = selection.map(item => item.id)
   single.value = selection.length != 1
@@ -233,13 +240,13 @@ function submitForm() {
   proxy.$refs["levelRef"].validate(valid => {
     if (valid) {
       if (form.value.id != null) {
-        updateLevel(form.value).then(() => {
+        updateLevel(form.value).then(response => {
           proxy.$modal.msgSuccess("修改成功")
           open.value = false
           getList()
         })
       } else {
-        addLevel(form.value).then(() => {
+        addLevel(form.value).then(response => {
           proxy.$modal.msgSuccess("新增成功")
           open.value = false
           getList()
