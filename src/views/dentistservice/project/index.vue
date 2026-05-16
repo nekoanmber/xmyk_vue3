@@ -1,5 +1,6 @@
 <template>
   <div class="app-container">
+    <!-- 搜索表单 -->
     <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch" label-width="68px">
       <el-form-item label="名称" prop="name">
         <el-input
@@ -9,12 +10,25 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
+
+      <el-form-item label="状态" prop="status">
+        <el-select v-model="queryParams.status" clearable placeholder="请选择" style="width: 240px;">
+          <el-option
+             v-for="item in dentist_project_status"
+             :key="item.value"
+             :label="item.label"
+             :value="item.value"
+          ></el-option>
+        </el-select>
+      </el-form-item>
+
       <el-form-item>
         <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
         <el-button icon="Refresh" @click="resetQuery">重置</el-button>
       </el-form-item>
     </el-form>
 
+    <!-- 一排按钮 -->
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
         <el-button
@@ -25,65 +39,41 @@
           v-hasPermi="['dentistservice:project:add']"
         >新增</el-button>
       </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="success"
-          plain
-          icon="Edit"
-          :disabled="single"
-          @click="handleUpdate"
-          v-hasPermi="['dentistservice:project:edit']"
-        >修改</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="danger"
-          plain
-          icon="Delete"
-          :disabled="multiple"
-          @click="handleDelete"
-          v-hasPermi="['dentistservice:project:remove']"
-        >删除</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="warning"
-          plain
-          icon="Download"
-          @click="handleExport"
-          v-hasPermi="['dentistservice:project:export']"
-        >导出</el-button>
-      </el-col>
-      <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="projectList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="编号" align="center" prop="id" />
-      <el-table-column label="名称" align="center" prop="name" />
-      <el-table-column label="排序号" align="center" prop="orderNo" />
-      <el-table-column label="单位" align="center" prop="unit" />
-      <el-table-column label="价格" align="center" prop="price" />
-      <el-table-column label="图片" align="center" prop="image" width="100">
+    <!-- 表格 -->
+    <el-table v-loading="loading" :data="projectList" > 
+      <el-table-column label="编号" align="center" type="index" width="120px" />
+      <el-table-column label="名称" align="center" prop="name" width="150px" />
+      <el-table-column label="排序号" align="center" prop="orderNo" width="100px" />
+      <el-table-column label="单位" align="center" prop="unit"  width="100px" />
+      <el-table-column label="价格" align="center" prop="price" width="150px" />
+      <el-table-column label="图片" align="center" prop="image" width="150">
         <template #default="scope">
           <image-preview :src="scope.row.image" :width="50" :height="50"/>
         </template>
       </el-table-column>
       <el-table-column label="服务要求" align="center" prop="nursingRequirement" />
-      <el-table-column label="状态" align="center" prop="status" />
-      <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+      <el-table-column label="状态" align="center" prop="status" width="120px">
         <template #default="scope">
-          <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
+          <el-tag :type="scope.row.status === 1 ? 'success' : 'danger'">{{scope.row.status === 1 ? '启用' : '禁用'}}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+        <template #default="scope">
+          <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="操作" align="center" width="200px" fixed="right" class-name="small-padding fixed-width">
         <template #default="scope">
           <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)" v-hasPermi="['dentistservice:project:edit']">修改</el-button>
           <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)" v-hasPermi="['dentistservice:project:remove']">删除</el-button>
+          <el-button link type="primary" :icon="scope.row.status === 0 ? 'Unlock' : 'Lock'" @click="handleEnable(scope.row)">{{ scope.row.status === 0 ? '启用' : '禁用' }}</el-button>
         </template>
       </el-table-column>
     </el-table>
     
+    <!-- 分页条  -->
     <pagination
       v-show="total>0"
       :total="total"
@@ -99,19 +89,24 @@
           <el-input v-model="form.name" placeholder="请输入名称" />
         </el-form-item>
         <el-form-item label="排序号" prop="orderNo">
-          <el-input v-model="form.orderNo" placeholder="请输入排序号" />
+          <el-input-number v-model="form.orderNo" class="mx-4" :min="1" :max="20" controls-position="right" />
         </el-form-item>
         <el-form-item label="单位" prop="unit">
           <el-input v-model="form.unit" placeholder="请输入单位" />
         </el-form-item>
         <el-form-item label="价格" prop="price">
-          <el-input v-model="form.price" placeholder="请输入价格" />
+          <el-input-number v-model="form.price" class="mx-4" :min="1" :max="999999" :step="5" controls-position="right" />
+        </el-form-item>
+        <el-form-item label="状态" prop="status">
+          <el-radio-group v-model="form.status">
+            <el-radio v-for="dict in dentist_project_status" :key="dict.value" :label="dict.label" :value="dict.value"></el-radio>
+          </el-radio-group>
         </el-form-item>
         <el-form-item label="图片" prop="image">
           <image-upload v-model="form.image"/>
         </el-form-item>
         <el-form-item label="服务要求" prop="nursingRequirement">
-          <el-input v-model="form.nursingRequirement" placeholder="请输入服务要求" />
+          <el-input v-model="form.nursingRequirement" type="textarea" placeholder="请输入服务要求" />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -126,6 +121,7 @@
 
 <script setup name="Project">
 import { listProject, getProject, delProject, addProject, updateProject } from "@/api/dentistservice/project"
+import { id } from "element-plus/es/locales.mjs"
 
 const { proxy } = getCurrentInstance()
 
@@ -164,6 +160,8 @@ const data = reactive({
 })
 
 const { queryParams, form, rules } = toRefs(data)
+
+const { dentist_project_status } = proxy.useDict('dentist_project_status')
 
 /** 查询服务项目列表 */
 function getList() {
@@ -213,12 +211,6 @@ function resetQuery() {
   handleQuery()
 }
 
-// 多选框选中数据
-function handleSelectionChange(selection) {
-  ids.value = selection.map(item => item.id)
-  single.value = selection.length != 1
-  multiple.value = !selection.length
-}
 
 /** 新增按钮操作 */
 function handleAdd() {
@@ -233,6 +225,7 @@ function handleUpdate(row) {
   const _id = row.id || ids.value
   getProject(_id).then(response => {
     form.value = response.data
+    form.value.status = String(form.value.status)
     open.value = true
     title.value = "修改服务项目"
   })
@@ -270,12 +263,21 @@ function handleDelete(row) {
   }).catch(() => {})
 }
 
-/** 导出按钮操作 */
-function handleExport() {
-  proxy.download('dentistservice/project/export', {
-    ...queryParams.value
-  }, `project_${new Date().getTime()}.xlsx`)
+/** 删除按钮操作 */
+function handleEnable(row) {
+  const params = {
+    id: row.id,
+    status: row.status === 0 ? 1 : 0
+  }
+  const msg = row.status === 0 ? '启用' : '禁用'
+  proxy.$modal.confirm(`是否确认${msg}该服务项目`).then(function() {
+    return updateProject(params)
+  }).then(() => {
+    getList()
+    proxy.$modal.msgSuccess(`${msg}成功`)
+  }).catch(() => {})
 }
+
 
 getList()
 </script>
