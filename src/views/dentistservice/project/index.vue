@@ -262,8 +262,6 @@ function handleDelete(row) {
     proxy.$modal.msgSuccess("删除成功")
   }).catch(() => {})
 }
-
-/** 删除按钮操作 */
 function handleEnable(row) {
   const params = {
     id: row.id,

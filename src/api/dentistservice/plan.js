@@ -42,3 +42,11 @@ export function delPlan(id) {
     method: 'delete'
   })
 }
+
+//查询所有牙科套餐
+export function getAllPlans() { 
+  return request({
+    url: '/dentistservice/plan/getAllPlans',
+    method: 'get'
+  })
+}
