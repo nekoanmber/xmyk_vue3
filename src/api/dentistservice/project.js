@@ -42,3 +42,11 @@ export function delProject(id) {
     method: 'delete'
   })
 }
+
+//查询所有牙科项目
+export function getAllProjects() { 
+  return request({
+    url: '/dentistservice/project/getAllProjects',
+    method: 'get'
+  })
+}
